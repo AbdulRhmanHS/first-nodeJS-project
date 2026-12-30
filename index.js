@@ -5,24 +5,18 @@
 import http from "node:http";
 import fs from "node:fs";
 
-function goTo(page, res) {
+function goTo(page, res, statusCode = 200) {
   fs.readFile(page, "utf8", (err, data) => {
     if (err) {
       console.log(err);
+      res.statusCode = 500;
       res.end();
       return;
     }
 
-    if (data) {
-      res.writeHead(200, {
-        "content-type": "text/html",
-      });
-    } else {
-      res.writeHead(404, {
-        "content-type": "text/html",
-      });
-    }
-
+    res.writeHead(statusCode, {
+      "content-type": "text/html; charset=utf-8",
+    });
     res.end(data);
   });
 }
@@ -38,18 +32,19 @@ http
       console.log(err);
     });
 
+    const cwd = ".";
     switch (req.url) {
       case "/":
-        goTo("./index.html", res);
+        goTo(cwd + "/index.html", res);
         break;
       case "/about":
-        goTo("./about.html", res);
+        goTo(cwd + "/about.html", res);
         break;
       case "/contact-me":
-        goTo("./contact-me.html", res);
+        goTo(cwd + "/contact-me.html", res);
         break;
       default:
-        goTo("./404.html", res);
+        goTo(cwd + "/404.html", res, 404);
         break;
     }
   })
